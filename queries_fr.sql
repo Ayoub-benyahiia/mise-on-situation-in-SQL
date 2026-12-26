@@ -27,11 +27,13 @@ SELECT * FROM students LIMIT 5;
 -- 4. Listez les étudiants qui habitent à Madrid.
 SELECT * FROM students WHERE city='Madrid';
 -- 5. Listez les inscriptions avec une note de 8 ou plus.
-SELECT * FROM enrollments WHERE grade>8;
+SELECT * FROM enrollments WHERE grade >= 8;
 -- 6. Listez les étudiants inscrits en 2024 qui habitent à Barcelone.
-SELECT city,enrollment_year FROM students GROUP BY city='Barcelone' HAVING enrollment_year='2024';
+SELECT * FROM students GROUP BY city='Barcelona' HAVING enrollment_year='2024';
 
-SELECT * FROM students WHERE enrollment_year='' GROUP BY city='Barcelone';
+-- correcte 
+SELECT * FROM students WHERE city='Barcelona' AND enrollment_year='2024';
+
 -- ------------------------------------------------------------
 -- PARTIE 3 — Trier avec ORDER B
 -- Trier le résultat. ASC = croissant, DESC = décroissant.
@@ -39,7 +41,7 @@ SELECT * FROM students WHERE enrollment_year='' GROUP BY city='Barcelone';
 
 
 -- 7. Listez les cours triés par crédits, du plus élevé au plus bas.
-SELECT credits FROM courses GROUP BY credits ORDER BY credits DESC;
+SELECT * FROM courses ORDER BY credits DESC;
 -- 8. Listez les étudiants triés par ville, puis par nom de famille.
 SELECT * FROM students ORDER BY city,last_name;
 -- ------------------------------------------------------------
@@ -49,28 +51,17 @@ SELECT * FROM students ORDER BY city,last_name;
 
 -- 9. Affichez le prénom, le nom et le salaire de chaque enseignant
 --     après une augmentation de 10 %. Nommez la nouvelle colonne raised_salary.
-UPDATE
-first_name,
-last_name,
-salary
-FROM teachers
-UPDATE salary 
 
-UPDATE teachers
-SET salary = salary * 10%
-WHERE 
-
-
-
+SELECT first_name,last_name,salary * 0.1 AS raised_salary FROM teachers;
 
 -- 10. Affichez le titre de chaque cours et ses crédits multipliés par 10
 --     sous le nom credit_points.
-SELECT titre,credits AS credit_points FROM courses WHERE credit_points = credit_points * 10;
+SELECT title,credits * 10 AS credit_points FROM courses;
 
 -- 11. Affichez chaque inscription notée et la note en pourcentage
 --     sur 100. Nommez la colonne grade_percent.
 --     Exemple : la note 8.50 devient 85.00
-
+SELECT enrollment_id,student_id,course_id,grade * 10 AS grade_percent FROM enrollments WHERE grade IS NOT NULL;
 
 -- ------------------------------------------------------------
 -- PARTIE 5 — Regrouper et fonctions d'agrégation
@@ -79,21 +70,21 @@ SELECT titre,credits AS credit_points FROM courses WHERE credit_points = credit_
 
 
 -- 12. Combien d'étudiants habitent dans chaque ville ?
-SELECT SUM(student_id) FROM students GROUP BY city;
+SELECT city,COUNT(student_id) AS STUDENT_COUNT FROM students GROUP BY city;
 -- 13. Quel est le salaire moyen de tous les enseignants ?
 SELECT ROUND(AVG(salary),2) FROM teachers;
 -- 14. Quel est le salaire moyen dans chaque department_id ?
-
+SELECT department_id,ROUND(AVG(salary),2) AS salary_moyen FROM teachers GROUP by department_id;
 -- 15. Combien de cours chaque teacher_id enseigne-t-il ?
-
+SELECT teacher_id,COUNT(*) AS course_count FROM courses GROUP BY teacher_id;
 -- 16. Quelle est la note la plus haute, la plus basse et la moyenne
 --     dans les inscriptions ? Ignorez les lignes où la note est NULL.
-
+SELECT MAX(grade) AS NB_MAX,AVG(grade) AS NB_MOYEN,MIN(grade) AS NB_MIN FROM enrollments WHERE grade IS NOT NULL;
 -- 17. Combien d'inscriptions chaque course_id a-t-il ?
-
+SELECT course_id,COUNT(*) AS total_insc FROM enrollments GROUP BY course_id;
 -- 18. Quelles villes ont plus de 3 étudiants ?
 --     Indice : GROUP BY,  HAVING
-
+SELECT city FROM students GROUP BY city HAVING COUNT(*) > 3;
 
 
 -- ------------------------------------------------------------
